@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { submitCollection, getStatus, getItinerary } from './api'
 import type { Itinerary } from './api'
@@ -109,7 +109,31 @@ function HomeView({
 
 // ---- Loading ----
 
+// Target progress % for each step — bar creeps toward ceiling, never exceeds it
+const STEP_CEILING = [25, 70, 90, 100]
+
 function LoadingView({ step, error, videoCount }: { step: number; error: string | null; videoCount: number }) {
+  const ceiling = STEP_CEILING[Math.min(step, STEP_CEILING.length - 1)]
+  const [pct, setPct] = useState(0)
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setPct((prev: number) => {
+        const gap = ceiling - prev
+        if (gap <= 0.1) return prev
+        return prev + Math.max(gap * 0.04, 0.3)
+      })
+    }, 400)
+    return () => clearInterval(id)
+  }, [ceiling])
+
+  const estSecs = videoCount > 0 ? videoCount * 5 : null
+  const estLabel = estSecs
+    ? estSecs >= 60
+      ? `~${Math.ceil(estSecs / 60)} min`
+      : `~${estSecs}s`
+    : null
+
   return (
     <main className="loading">
       <h2>{error ? 'Something went wrong' : 'Building your itinerary...'}</h2>
@@ -117,6 +141,12 @@ function LoadingView({ step, error, videoCount }: { step: number; error: string 
         ? <p className="error">{error}</p>
         : (
           <>
+            <div className="progress-track">
+              <div className="progress-fill" style={{ width: `${pct}%` }} />
+            </div>
+            <p className="progress-label">
+              {Math.round(pct)}%{step === 1 && estLabel ? ` — ${estLabel} estimated` : ''}
+            </p>
             <ul className="steps">
               {STEPS.map((label, i) => (
                 <li key={label} className={`step ${i < step ? 'done' : i === step ? 'active' : 'pending'}`}>

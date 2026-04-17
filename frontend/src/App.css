@@ -90,6 +90,29 @@ main {
   text-align: center;
 }
 
+.progress-track {
+  width: 100%;
+  max-width: 400px;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  margin: 1.5rem auto 0.5rem;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #2b6cb0;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.progress-label {
+  font-size: 0.85rem;
+  color: #888;
+  margin-bottom: 1.5rem;
+}
+
 /* ---- Itinerary ---- */
 .itin-header {
   margin-bottom: 1.5rem;
