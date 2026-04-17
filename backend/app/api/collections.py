@@ -54,6 +54,17 @@ def get_status(collection_id: int, db: Session = Depends(get_db)):
     }
 
 
+@router.get("/collections/{collection_id}/transcripts")
+def get_transcripts(collection_id: int, db: Session = Depends(get_db)):
+    collection = db.get(Collection, collection_id)
+    if not collection:
+        raise HTTPException(status_code=404, detail="Collection not found")
+    return [
+        {"id": v.id, "title": v.title, "url": v.url, "transcript": v.transcript}
+        for v in collection.videos
+    ]
+
+
 @router.get("/collections/{collection_id}/itinerary")
 def get_itinerary(collection_id: int, db: Session = Depends(get_db)):
     collection = db.get(Collection, collection_id)
