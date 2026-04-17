@@ -110,7 +110,7 @@ function HomeView({
 // ---- Loading ----
 
 // Target progress % for each step — bar creeps toward ceiling, never exceeds it
-const STEP_CEILING = [25, 70, 90, 100]
+const STEP_CEILING = [25, 92, 97, 100]
 
 function LoadingView({ step, error, videoCount }: { step: number; error: string | null; videoCount: number }) {
   const ceiling = STEP_CEILING[Math.min(step, STEP_CEILING.length - 1)]
